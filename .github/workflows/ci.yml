@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The tests use their own git configuration (GIT_CONFIG_GLOBAL); no git setup is necessary.
+      - name: Test
+        run: dotnet test
+
+      - name: Publish with Native AOT
+        run: dotnet publish src/WorktreeSweep -c Release -r ${{ matrix.rid }} -o artifacts/${{ matrix.rid }}
+
+      - name: Run the binary
+        run: ./artifacts/${{ matrix.rid }}/wtsweep --version
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wtsweep-${{ matrix.rid }}
+          path: |
+            artifacts/${{ matrix.rid }}/wtsweep
+            artifacts/${{ matrix.rid }}/wtsweep.exe
+          if-no-files-found: error

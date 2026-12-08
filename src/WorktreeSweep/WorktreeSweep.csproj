@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>WorktreeSweep</RootNamespace>
+    <AssemblyName>wtsweep</AssemblyName>
+    <Version>0.3.0</Version>
+    <Description>Lists and removes git worktrees and branches that are already merged.</Description>
+    <Authors>Douglas Cunha</Authors>
+    <RepositoryUrl>https://github.com/dougcunha/WorktreeSweep</RepositoryUrl>
+
+    <!-- Native AOT: 1 native executable per system, no .NET runtime on the machine. -->
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WorktreeSweep.Tests" />
+  </ItemGroup>
+</Project>
