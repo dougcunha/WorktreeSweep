@@ -1,6 +1,7 @@
 # WorktreeSweep (`wtsweep`)
 
 [![CI](https://github.com/dougcunha/WorktreeSweep/actions/workflows/ci.yml/badge.svg)](https://github.com/dougcunha/WorktreeSweep/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/dougcunha/WorktreeSweep)](https://github.com/dougcunha/WorktreeSweep/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)
 ![Native AOT](https://img.shields.io/badge/Native%20AOT-Windows%20%7C%20Linux-informational)
@@ -43,16 +44,40 @@ Each agent creates worktrees in a different folder, with different names. After 
 
 ## Installation
 
+### Download a release
+
+Each [release](https://github.com/dougcunha/WorktreeSweep/releases/latest) has a native binary for Windows (`win-x64`) and Linux (`linux-x64`), and a `SHA256SUMS.txt` file. You need `git` and an authenticated [`gh`](https://cli.github.com/) (`gh auth status`) to run `wtsweep`.
+
+```powershell
+# Windows
+gh release download --repo dougcunha/WorktreeSweep --pattern "*win-x64.zip"
+Expand-Archive wtsweep-*-win-x64.zip -DestinationPath wtsweep
+copy wtsweep\wtsweep.exe $env:USERPROFILE\.local\bin\
+wtsweep config init
+```
+
+```bash
+# Linux
+gh release download --repo dougcunha/WorktreeSweep --pattern "*linux-x64.tar.gz"
+tar -xzf wtsweep-*-linux-x64.tar.gz
+install -m 755 wtsweep-*-linux-x64/wtsweep ~/.local/bin/wtsweep
+wtsweep config init
+```
+
+The Linux binary is built on the GitHub `ubuntu-latest` runner and needs a glibc of the same version or newer. If it does not start on your distribution, build from source.
+
+### Build from source
+
 `wtsweep` is compiled with Native AOT. Native AOT cannot compile for one system from another, so you compile on the system where you use it.
 
-### Requirements
+#### Requirements
 
 | For | Windows | Linux |
 |---|---|---|
 | Build | .NET SDK 11 and Visual Studio with the "Desktop development with C++" workload | .NET SDK 11, `clang` and `zlib1g-dev` |
 | Run | `git` and an authenticated [`gh`](https://cli.github.com/) (`gh auth status`) | `git` and an authenticated `gh` |
 
-### Windows
+#### Windows
 
 ```powershell
 git clone https://github.com/dougcunha/WorktreeSweep.git
@@ -62,7 +87,7 @@ copy artifacts\win-x64\wtsweep.exe $env:USERPROFILE\.local\bin\
 wtsweep config init
 ```
 
-### Linux
+#### Linux
 
 ```bash
 sudo apt install clang zlib1g-dev

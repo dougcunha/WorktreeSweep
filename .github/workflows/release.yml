@@ -1,0 +1,102 @@
+name: Release
+
+# Push a tag such as v0.3.0 to build the Native AOT binaries and publish a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Read the version from the tag
+        id: version
+        shell: bash
+        run: echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the tag matches the project version
+        shell: bash
+        run: |
+          project=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/WorktreeSweep/WorktreeSweep.csproj)
+          if [ "$project" != "${{ steps.version.outputs.value }}" ]; then
+            echo "The tag (${{ steps.version.outputs.value }}) is not equal to <Version> in the project ($project)."
+            exit 1
+          fi
+
+      - name: Test
+        run: dotnet test
+
+      - name: Publish with Native AOT
+        run: dotnet publish src/WorktreeSweep -c Release -r ${{ matrix.rid }} -o publish
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          name="wtsweep-${{ steps.version.outputs.value }}-${{ matrix.rid }}"
+          mkdir -p "dist/$name"
+          cp publish/wtsweep README.md LICENSE "dist/$name/"
+          tar -czf "dist/$name.tar.gz" -C dist "$name"
+          "./dist/$name/wtsweep" --version
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = "wtsweep-${{ steps.version.outputs.value }}-${{ matrix.rid }}"
+          New-Item -ItemType Directory -Force "dist/$name" | Out-Null
+          Copy-Item publish/wtsweep.exe, README.md, LICENSE "dist/$name/"
+          Compress-Archive -Path "dist/$name/*" -DestinationPath "dist/$name.zip"
+          & "dist/$name/wtsweep.exe" --version
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.rid }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY"
+          --title "$GITHUB_REF_NAME"
+          --generate-notes
+          --verify-tag
