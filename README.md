@@ -266,6 +266,8 @@ Structure:
 | `tests/WorktreeSweep.Tests` | Tests with xUnit v3 and Microsoft Testing Platform. |
 | `skill/wtsweep` | Agent skill. |
 
+Instructions for AI agents that work on this repository, including the release process, are in [`AGENTS.md`](AGENTS.md).
+
 ## License
 
 [MIT](LICENSE)
