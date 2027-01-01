@@ -236,7 +236,7 @@ File: `~/.config/wtsweep/config.json` (on Windows: `%USERPROFILE%\.config\wtswee
 
 ## Agent skill
 
-The file [`skill/wtsweep/SKILL.md`](skill/wtsweep/SKILL.md) teaches an agent to use `wtsweep`. The skill tells the agent to show the plan and to ask for your approval before `--apply`.
+The file [`skill/wtsweep/SKILL.md`](skill/wtsweep/SKILL.md) teaches an agent to use `wtsweep`. The skill tells the agent to show the plan and to ask for your approval before `--apply`. The agent does not ask when the PR of each item in the plan is merged.
 
 To use it with Claude Code, create a link to the skill folder:
 
